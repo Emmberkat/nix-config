@@ -39,10 +39,15 @@ in
       alias = "Qwen3.8-27B";
 
       n-gpu-layers = 99;
-      # q8_0 KV plus the q8_0 MTP draft KV is ~40 KiB/token. The default even
-      # layer split leaves the second GPU ~2.7 GiB fuller than the first;
-      # with Q6_K_XL weights, 256K peaked at 24.0 of 24.6 GiB there and 288K
-      # ran out of memory.
+      # Both cards compute every layer together instead of taking turns:
+      # measured ~+40% decode and ~-20% prompt reading against the layer
+      # split. Only stable with the power cap below.
+      split-mode = "tensor";
+      # Otherwise the iGPU (ROCm2) joins the split and the allreduce falls
+      # back to a slow host-staged path.
+      device = "ROCm0,ROCm1";
+      # q8_0 KV plus the q8_0 MTP draft KV is ~40 KiB/token. With Q4_K_XL
+      # weights split by tensor, 256K peaked at 19.5 and 17.7 of 24.0 GiB.
       ctx-size = 262144;
       # Four slots share one unified KV pool, so Hermes's main session, Home
       # Assistant and two subagents each keep their prefix resident; each
@@ -101,4 +106,11 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
   };
+
+  # In the tensor split both 7900 XTXs peak at once. At the default 303 W the
+  # box powered off on every tensor run (3 of 3); at 272 W, the firmware
+  # minimum, it ran.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="hwmon", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x744c", ATTR{power1_cap}="272000000"
+  '';
 }
