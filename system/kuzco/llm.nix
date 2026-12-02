@@ -106,11 +106,4 @@ in
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
   };
-
-  # In the tensor split both 7900 XTXs peak at once. At the default 303 W the
-  # box powered off on every tensor run (3 of 3); at 272 W, the firmware
-  # minimum, it ran.
-  services.udev.extraRules = ''
-    ACTION=="add", SUBSYSTEM=="hwmon", ATTRS{vendor}=="0x1002", ATTRS{device}=="0x744c", ATTR{power1_cap}="272000000"
-  '';
 }
