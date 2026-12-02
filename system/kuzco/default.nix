@@ -5,6 +5,7 @@
 {
   imports = [
     ../common
+    ./gpu-fans.nix
     ./llm.nix
   ];
 
