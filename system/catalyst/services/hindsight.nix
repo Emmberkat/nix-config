@@ -40,6 +40,10 @@ let
     model = ${models.bge-reranker-v2-m3}
     reranking = true
     load-on-startup = true
+    # Default batch (512) makes the reranker 500 ("input too large to
+    # process") when a recall's candidate set is big; raise it so those
+    # recalls rerank instead of failing. 0.5B Q8_0 model, fits the 3060.
+    batch-size = 4096
   '';
 
   # Embeddings and reranking both run in llama.cpp, so the server needs none
