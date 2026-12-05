@@ -46,9 +46,17 @@ in
       # Otherwise the iGPU (ROCm2) joins the split and the allreduce falls
       # back to a slow host-staged path.
       device = "ROCm0,ROCm1";
-      # q8_0 KV plus the q8_0 MTP draft KV is ~40 KiB/token. With Q4_K_XL
-      # weights split by tensor, 256K peaked at 19.5 and 17.7 of 24.0 GiB.
-      ctx-size = 262144;
+      # The KV pool shared by all slots. Measured in tensor mode with Q4_K_XL:
+      # each extra 128K costs 3.5 GiB per card (~57 KiB/token incl. the MTP
+      # draft KV), and 384K peaked at 21.7 and 20.0 of 24.0 GiB with an image
+      # in flight. At 256K, four 85K chats generating at once overflowed the
+      # pool and every one of them failed with "Context size has been
+      # exceeded" (as on 2026-12-03); at 384K all four completed. 448K, or
+      # Q5_K_XL weights on top of 384K, would leave under 1 GiB on card1.
+      ctx-size = 393216;
+      # Each chat stays at the model's trained 256K window; /props reports
+      # this, so Hermes keeps compacting at 0.75 of 256K.
+      kv-unified-per-slot = 262144;
       # Four slots share one unified KV pool, so Hermes's main session, Home
       # Assistant and two subagents each keep their prefix resident; each
       # extra slot measured ~0.5 GiB of VRAM. Sharing a slot, a Hermes turn
@@ -57,19 +65,18 @@ in
       # self-segregate; the HA entry additionally pins itself to slot 1
       # (llamacpp_id_slot). That pin is on the HA side, not in this repo.
       #
-      # No per-slot cap: the pool already equals the model's trained window,
-      # which is every slot's limit. Hermes reads it from /props and compacts
-      # at 0.75 of it. Idle slots flush to cache-ram and restore from RAM
-      # instead of a full re-prefill.
+      # Idle slots flush to cache-ram and restore from RAM instead of a full
+      # re-prefill.
       parallel = 4;
       kv-unified = "";
       flash-attn = "on";
       # Prompt cache, in host RAM. Each ~60K-token conversation snapshot is
       # about 4.3 GB, and the 8192 MiB default holds exactly one, so every
       # turn evicted the last and reprocessed the whole prompt: ~80 s at
-      # ~730 tok/s, against a logged prefix similarity of 0.977. kuzco has
-      # 32 GB of RAM, so this takes half and leaves the rest to the OS.
-      cache-ram = 16384;
+      # ~730 tok/s, against a logged prefix similarity of 0.977. 24 GiB holds
+      # five such snapshots; during a 368K-token stress run the host kept
+      # 10.6 GiB available, and the swapfile covers spikes.
+      cache-ram = 24576;
       # q4_0 K degrades long-context recall on Qwen. Mixed q8_0 K / q4_0 V has
       # no flash-attn kernel in the default build (GGML_CUDA_FA_QUANTS).
       cache-type-k = "q8_0";
