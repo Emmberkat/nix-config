@@ -13,6 +13,15 @@ in
     "frigate/environment".file = ../secrets/frigate/environment.age;
   };
 
+  # HA 2026.11's mcp client integration pins mcp==2.3.0, so the HA package
+  # set runs the mainline mcp 2 (a pin to mcp_1 1.29.0 fails with "cannot
+  # import name 'MCPError'"). nixpkgs marks fastmcp-slim 3.4.7 broken against
+  # mcp 2, but that only affects pylitterbot.mcp, which HA's litterrobot
+  # integration never imports (it imports top-level pylitterbot only), so
+  # ignore the flag. Upstream fastmcp-slim has since un-pinned mcp (3.4.13+),
+  # so this can go once nixpkgs updates fastmcp past 3.4.7.
+  nixpkgs.config.problems.handlers."fastmcp-slim".broken = "ignore";
+
   systemd.services = {
     frigate.serviceConfig.EnvironmentFile = config.age.secrets."frigate/environment".path;
     home-assistant.path = [ pkgs.ffmpeg-headless ];
@@ -35,12 +44,11 @@ in
     };
     home-assistant = {
       enable = true;
-      # pylitterbot (litterrobot) needs fastmcp, which is broken against mcp 2.
-      package =
-        (pkgs.home-assistant.override {
-          packageOverrides = self: _: { mcp = self.mcp_1; };
-        }).overrideAttrs
-          { doInstallCheck = false; };
+      package = pkgs.home-assistant.overrideAttrs { doInstallCheck = false; };
+      # The local_openai custom component negotiates HTTP/2 for LLM requests
+      # but does not declare h2 in its manifest; HA runs with --skip-pip, so
+      # add it here or setup fails with "ImportError: h2 not installed".
+      extraPackages = python3Packages: with python3Packages; [ h2 ];
       customComponents = with pkgs.home-assistant-custom-components; [
         auth_oidc
         frigate
@@ -105,6 +113,9 @@ in
         "litterrobot"
         "lutron_caseta"
         "reolink"
+        "homekit_controller"
+        "androidtv_remote"
+        "surepetcare"
       ];
       configDir = "/mnt/hass";
       config = {
