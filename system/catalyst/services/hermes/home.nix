@@ -180,6 +180,9 @@ in
 
     environment = {
       TELEGRAM_ALLOWED_USERS = "1629004256";
+      # Home channel (the DM with Emma): where cron results and proactive
+      # check-ins are delivered.
+      TELEGRAM_HOME_CHANNEL = "1629004256";
       DISCORD_ALLOWED_USERS = "288503618250735616";
       API_SERVER_ENABLED = "true";
       API_SERVER_HOST = "127.0.0.1";
