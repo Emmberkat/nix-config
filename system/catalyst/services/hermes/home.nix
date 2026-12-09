@@ -113,6 +113,11 @@ in
         base_url = "http://10.1.0.2:8041/v1";
         api_key = "llama-cpp-local";
         default = "Qwen3.8-27B";
+        # Hermes can't look up a local GGUF's capabilities, so it assumes
+        # text-only and sends every image through vision_analyze, which only
+        # passes a text description to the model. kuzco loads the mmproj
+        # (/props reports vision), so send images to the model directly.
+        supports_vision = true;
       };
 
       skills = {
