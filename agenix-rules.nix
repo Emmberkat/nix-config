@@ -139,4 +139,11 @@ in
     ];
     armor = true;
   };
+  "system/catalyst/secrets/wyoming-speaker-id/api-token.age" = {
+    publicKeys = [
+      keys.admin
+      keys.catalyst
+    ];
+    armor = true;
+  };
 }

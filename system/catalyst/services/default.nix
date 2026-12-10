@@ -20,6 +20,7 @@
     ./qbittorrent.nix
     ./searx.nix
     ./unifi.nix
+    ./wyoming-speaker-id.nix
   ];
 
   networking.firewall.allowedTCPPorts = [
