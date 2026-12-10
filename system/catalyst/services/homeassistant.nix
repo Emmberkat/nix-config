@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -71,6 +72,35 @@ in
             "aiofile"
           ];
 
+        })
+
+        # Speaker recognition for Assist: the wyoming-speaker-id service
+        # (wyoming-speaker-id.nix) tags each transcription with the speaker;
+        # this integration exposes that to the pipeline's conversation agent.
+        (pkgs.buildHomeAssistantComponent rec {
+          owner = "witold-gren";
+          domain = "speaker_id";
+          version = "0.4.0";
+
+          src = pkgs.fetchFromGitHub {
+            owner = "witold-gren";
+            repo = "home-assistant-assist-speaker-id";
+            tag = "v${version}";
+            hash = "sha256-qh0UNMup+rVSsFsHm5JX7vwTSnHak0dZQ68aoEczo74=";
+          };
+
+          # The manifest requires wyoming>=1.5.4. It is already in the base HA
+          # package, but the manifest check runs in the component's own build
+          # environment, so declare it there.
+          dependencies = with pkgs.home-assistant.python3Packages; [
+            wyoming
+          ];
+
+          meta = {
+            description = "Speaker recognition for Assist pipelines (voiceprints identify who is talking)";
+            homepage = "https://github.com/witold-gren/home-assistant-assist-speaker-id";
+            license = lib.licenses.asl20;
+          };
         })
 
       ];
