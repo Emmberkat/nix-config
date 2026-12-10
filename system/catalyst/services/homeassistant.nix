@@ -35,12 +35,13 @@ in
     };
     home-assistant = {
       enable = true;
-      # pylitterbot (litterrobot) needs fastmcp, which is broken against mcp 2.
-      package =
-        (pkgs.home-assistant.override {
-          packageOverrides = self: _: { mcp = self.mcp_1; };
-        }).overrideAttrs
-          { doInstallCheck = false; };
+      # Litter-Robot is not enabled: pylitterbot pulls in fastmcp, which is
+      # broken against the mcp 2.x that HA's own mcp integration requires.
+      package = pkgs.home-assistant.overrideAttrs { doInstallCheck = false; };
+      # The local_openai custom component negotiates HTTP/2 for LLM requests
+      # but does not declare h2 in its manifest; HA runs with --skip-pip, so
+      # add it here or setup fails with "ImportError: h2 not installed".
+      extraPackages = python3Packages: with python3Packages; [ h2 ];
       customComponents = with pkgs.home-assistant-custom-components; [
         auth_oidc
         frigate
@@ -102,9 +103,12 @@ in
         "google_mail"
         "tesla_fleet"
         "jellyfin"
-        "litterrobot"
+        "mcp"
         "lutron_caseta"
         "reolink"
+        "homekit_controller"
+        "androidtv_remote"
+        "surepetcare"
       ];
       configDir = "/mnt/hass";
       config = {
