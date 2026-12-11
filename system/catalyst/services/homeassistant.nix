@@ -438,6 +438,12 @@ in
 
   };
 
-  networking.firewall.allowedTCPPorts = [ swsPort ];
+  networking.firewall = {
+    allowedTCPPorts = [ swsPort ];
+    # Voice satellites download TTS audio from HA's own URL
+    # (http://<lan-ip>:8042/api/tts_proxy/...), not through nginx. Without this
+    # they light up but play nothing.
+    interfaces.enp4s0.allowedTCPPorts = [ port ];
+  };
 
 }
