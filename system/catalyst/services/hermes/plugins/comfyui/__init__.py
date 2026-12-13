@@ -44,9 +44,9 @@ def workflow(prompt, images, seed, lightning):
     }
     if lightning:
         wf["lora"] = {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["unet", 0], "lora_name": LIGHTNING_LORA, "strength_model": 1.0}}
-        model, steps, cfg = ["lora", 0], 4, 1.0
+        model, steps, cfg = ["lora", 0], 20, 1.0
     else:
-        model, steps, cfg = ["unet", 0], 50, 4.0
+        model, steps, cfg = ["unet", 0], 20, 4.0
     wf["aura"] = {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": model, "shift": 3.1, "sampling": "flow"}}
     enc = {"clip": ["clip", 0], "prompt": prompt, "negative_prompt": "", "vae": ["vae", 0]}
     if images:
@@ -78,7 +78,7 @@ _lightning = None
 
 
 def has_lightning():
-    """The 4-step LoRA makes generation ~10x faster; fall back to 50 steps without it."""
+    """Both paths run 20 steps; the Lightning LoRA is loaded when present (cfg 1) vs cfg 4 without it."""
     global _lightning
     if _lightning is None:
         try:
