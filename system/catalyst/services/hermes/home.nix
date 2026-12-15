@@ -172,6 +172,8 @@ in
       image_gen.provider = "comfyui";
     };
 
+    extraPackages = [ pkgs.bitwarden-cli ];
+
     extraPlugins = [
       (pkgs.fetchFromGitHub {
         owner = "mister-ideas";
