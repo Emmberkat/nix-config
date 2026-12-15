@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794801710,
-        "narHash": "sha256-rP0cLXBOd2iBGPzvKbD/wPD32mslksAsd77kIzNmyvI=",
+        "lastModified": 1797291184,
+        "narHash": "sha256-ykGzLX6t39ww9nrm734pW1jwn2pjnXZiLRZhViNXDJs=",
         "owner": "Emmberkat",
         "repo": "field-guide",
-        "rev": "b371ee9f98413fc3e1bb20d79886ea27b4c6a666",
+        "rev": "eb65646867d988e8d904c78690d2ef17c3e59a82",
         "type": "github"
       },
       "original": {
