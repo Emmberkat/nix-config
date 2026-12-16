@@ -1,4 +1,8 @@
 _: {
+  # Lets browsers open USB serial ports (/dev/ttyACM*) for Web Serial flashers
+  # such as ESP Web Tools.
+  users.users.emmberkat.extraGroups = [ "dialout" ];
+
   home-manager.users.emmberkat.programs = {
     firefox = {
       enable = true;
