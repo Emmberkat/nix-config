@@ -12,6 +12,12 @@
       efi.canTouchEfiVariables = true;
     };
     swraid.enable = false;
+    # Run aarch64 binaries (pmbootstrap chroots, cross builds). Static qemu
+    # works inside chroots that lack the host's /nix/store.
+    binfmt = {
+      emulatedSystems = [ "aarch64-linux" ];
+      preferStaticEmulators = true;
+    };
   };
 
   home-manager.sharedModules = [ { home.stateVersion = config.system.stateVersion; } ];
