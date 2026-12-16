@@ -21,10 +21,6 @@
       "sr_mod"
     ];
     kernelModules = [ "kvm-intel" ];
-    binfmt = {
-      emulatedSystems = [ "aarch64-linux" ];
-      preferStaticEmulators = true;
-    };
   };
 
   services = {
