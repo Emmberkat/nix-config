@@ -14,10 +14,15 @@
           HTTP_ADDR = "127.0.0.1";
           HTTP_PORT = 3000;
         };
+        # Public repos are readable without signing in (e.g. a fork cargo
+        # fetches as a dependency); everything else stays private, and new
+        # repos start private. The explore pages still need a login.
         service = {
           DISABLE_REGISTRATION = true;
-          REQUIRE_SIGNIN_VIEW = true;
+          REQUIRE_SIGNIN_VIEW = false;
         };
+        "service.explore".REQUIRE_SIGNIN_VIEW = true;
+        repository.DEFAULT_PRIVATE = "private";
         # Still lets OIDC logins create accounts while local sign-up is off.
         oauth2_client = {
           ENABLE_AUTO_REGISTRATION = true;
