@@ -49,14 +49,11 @@ in
       spec-type = "draft-mtp";
       jinja = "";
       # Keeps thinking from using up the output budget when the context is nearly full.
-      reasoning-budget = 4096;
+      reasoning-budget = 16384;
 
-      # Qwen4's thinking preset. Clients must leave thinking on, or tool calls get skipped.
-      temp = 1.0;
-      top-k = 20;
-      top-p = 0.95;
+      # The GGUF sets temp, top-k and top-p but not min-p, whose llama.cpp default is 0.05.
+      # Clients must leave thinking on, or tool calls get skipped.
       min-p = 0.0;
-      presence-penalty = 0.0;
     };
   };
 
