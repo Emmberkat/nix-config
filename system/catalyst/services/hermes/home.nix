@@ -110,6 +110,9 @@ in
         supports_vision = true;
       };
 
+      # Qwen4's template rejects "medium" (it only has low, high and xhigh).
+      agent.reasoning_overrides."Qwen4-35B-A3B" = "xhigh";
+
       skills = {
         external_dirs = [ "${pkgs.field-guide-skill}" ];
         auto_load = [ "field-guide" ];
@@ -151,6 +154,7 @@ in
             base_url = "http://10.1.0.2:8041/v1";
             api_key = "llama-cpp-local";
             model = "Qwen4-35B-A3B";
+            reasoning_effort = "xhigh";
           }
         ];
       };
