@@ -1,5 +1,3 @@
-# zsh with oh-my-zsh and the starship prompt, for any account (people and
-# service users).
 { pkgs, ... }:
 {
   home.packages = with pkgs; [

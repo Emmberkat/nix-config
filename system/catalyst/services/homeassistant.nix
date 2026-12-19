@@ -39,9 +39,7 @@ in
       # Litter-Robot is not enabled: pylitterbot pulls in fastmcp, which is
       # broken against the mcp 2.x that HA's own mcp integration requires.
       package = pkgs.home-assistant.overrideAttrs { doInstallCheck = false; };
-      # The local_openai custom component negotiates HTTP/2 for LLM requests
-      # but does not declare h2 in its manifest; HA runs with --skip-pip, so
-      # add it here or setup fails with "ImportError: h2 not installed".
+      # local_openai uses HTTP/2 without declaring h2, and HA runs with --skip-pip.
       extraPackages = python3Packages: with python3Packages; [ h2 ];
       customComponents = with pkgs.home-assistant-custom-components; [
         auth_oidc
@@ -74,9 +72,7 @@ in
 
         })
 
-        # Speaker recognition for Assist: the wyoming-speaker-id service
-        # (wyoming-speaker-id.nix) tags each transcription with the speaker;
-        # this integration exposes that to the pipeline's conversation agent.
+        # Passes wyoming-speaker-id's speaker tag to the conversation agent.
         (pkgs.buildHomeAssistantComponent rec {
           owner = "witold-gren";
           domain = "speaker_id";
@@ -89,9 +85,7 @@ in
             hash = "sha256-qh0UNMup+rVSsFsHm5JX7vwTSnHak0dZQ68aoEczo74=";
           };
 
-          # The manifest requires wyoming>=1.5.4. It is already in the base HA
-          # package, but the manifest check runs in the component's own build
-          # environment, so declare it there.
+          # The manifest check runs in the component's own build environment.
           dependencies = with pkgs.home-assistant.python3Packages; [
             wyoming
           ];
@@ -158,39 +152,27 @@ in
         "scene ui" = "!include scenes.yaml";
         "script ui" = "!include scripts.yaml";
 
-        # Pocket ID (pocketid.nix) login, added next to the built-in
-        # username/password provider, which stays for the companion app,
-        # local-only access, and recovery when auth.emmberkat.com is down.
-        # Public client: no secret, PKCE (on by default) instead. Redirect
-        # URI registered on the Pocket ID client:
-        #   https://home.emmberkat.com/auth/oidc/callback
+        # Next to the password login (companion app, local access, recovery).
+        # Redirect URI: https://home.emmberkat.com/auth/oidc/callback
         auth_oidc = {
           client_id = "eac92317-0eb9-4c22-9161-f4735e526252";
           discovery_url = "https://auth.emmberkat.com/.well-known/openid-configuration";
           display_name = "Pocket ID";
           features = {
-            # First OIDC login attaches to the existing HA user whose local
-            # username equals the Pocket ID preferred_username, instead of
-            # creating a second account.
+            # Links to the HA user whose username matches preferred_username.
             automatic_user_linking = true;
             # Links to existing users, so no duplicate person entities.
             automatic_person_creation = false;
-            # nginx terminates TLS; build https:// redirect URIs regardless
-            # of how the forwarded scheme reaches HA.
+            # nginx terminates TLS.
             force_https = true;
           };
-          # Defaults: username <- preferred_username, name <- name, and new
-          # (unlinked) users become admins only if in the Pocket ID
-          # "admins" group, otherwise regular users.
         };
       };
     };
 
     wyoming = {
       piper = {
-        # jarvis is an English (en_GB) voice, so skip piper-tts's Japanese
-        # extra: pyopenjtalk-plus's own test suite fails on Python 3.14
-        # (expects "must be str", pydantic raises "Expected str, got int").
+        # Skip the Japanese extra: pyopenjtalk-plus's tests fail on Python 3.14.
         package = pkgs.wyoming-piper.override {
           piper-tts = pkgs.piper-tts.override { withJapanese = false; };
         };
@@ -354,14 +336,9 @@ in
           };
         };
       };
-      # Pin the config version so Frigate skips its in-place 0.13->0.18
-      # migration. The 0.17-0 step misreads the named-provider `genai`
-      # block (genai.kuzco) as legacy flat keys and relocates it under
-      # objects.genai, which fails validation and drops Frigate into safe
-      # mode with zero cameras.
+      # Skips the 0.17-0 migration, which misreads genai.kuzco and drops into safe mode.
       settings.version = "0.18-0";
-      # Vision provider for the chat API behind Assist's frigate_query tool.
-      # Roles are explicit: embeddings needs a dedicated embedding model.
+      # Not embeddings: that role needs a dedicated embedding model.
       settings.genai.kuzco = {
         provider = "llamacpp";
         base_url = "http://10.1.0.2:8041";
@@ -440,9 +417,7 @@ in
 
   networking.firewall = {
     allowedTCPPorts = [ swsPort ];
-    # Voice satellites download TTS audio from HA's own URL
-    # (http://<lan-ip>:8042/api/tts_proxy/...), not through nginx. Without this
-    # they light up but play nothing.
+    # Satellites fetch TTS audio from HA directly, not through nginx.
     interfaces.enp4s0.allowedTCPPorts = [ port ];
   };
 

@@ -15,14 +15,12 @@ in
       enable = true;
       settings = {
         server = {
-          # Served by the vhost below, so the port stays on loopback.
-          # 3100: 3000 is taken by forgejo.
+          # 3000 is forgejo's.
           http_addr = "127.0.0.1";
           http_port = 3100;
           root_url = "https://${grafHost}/";
         };
-        # Login is handled by oauth2-proxy (Pocket ID) in front of nginx;
-        # Grafana trusts the X-User header it passes through.
+        # oauth2-proxy handles login; Grafana trusts the X-User header it passes.
         "auth.anonymous".enabled = false;
         "auth.proxy" = {
           enabled = true;
@@ -31,9 +29,6 @@ in
           org_name = "Main Org.";
         };
         security = {
-          # Grafana's file provider: the value is read from the file at
-          # startup, so the key itself never lands in the world-readable
-          # Nix store.
           secret_key =
             "$__file" + "{" + config.age.secrets."grafana/secret-key".path + "}";
         };
@@ -66,9 +61,7 @@ in
       };
     };
 
-    # Joins comfy and prometheus behind the existing oauth2-proxy (Pocket
-    # ID client from comfyui.nix); the session cookie is shared across
-    # *.emmberkat.com.
+    # Shares comfyui.nix's oauth2-proxy and its *.emmberkat.com cookie.
     oauth2-proxy.nginx.virtualHosts.${grafHost} = { };
   };
 

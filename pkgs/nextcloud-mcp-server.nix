@@ -1,9 +1,5 @@
-# cbcoutinho/nextcloud-mcp-server, built from upstream's uv.lock with uv2nix.
-#
-# nixpkgs' python3Packages can't satisfy it (mcp>=2.1, pymupdf==1.28.2,
-# starlette<1, pythonvcard4), so the lock is the source of truth: every
-# dependency is the exact wheel upstream tests against. Bump the version by
-# changing the `nextcloud-mcp-server` flake input's tag.
+# Built from upstream's uv.lock: nixpkgs can't satisfy its pins (mcp>=2.1,
+# pymupdf==1.28.2, starlette<1, pythonvcard4).
 {
   lib,
   pkgs,
@@ -17,8 +13,7 @@ let
 
   workspace = uv2nix.lib.workspace.loadWorkspace { workspaceRoot = src; };
 
-  # Prebuilt manylinux wheels (grpcio, pymupdf, numpy, ...) link against
-  # libstdc++/zlib from the FHS; patch them against the Nix store instead.
+  # Prebuilt manylinux wheels expect libstdc++ and zlib from the FHS.
   patchWheels =
     _final: prev:
     lib.mapAttrs (
@@ -37,11 +32,8 @@ let
         drv
     ) prev;
 
-  # caldav pulls in urllib3-future, which intentionally ships its own
-  # `urllib3/` package on top of the real one. pip/uv let it overwrite
-  # urllib3's files; the Nix venv refuses the collision instead, so drop
-  # urllib3's module and keep only its metadata, the same end state as a
-  # `uvx` install.
+  # urllib3-future (via caldav) overwrites urllib3's files; Nix refuses the
+  # collision, so keep only urllib3's metadata, as a uvx install ends up.
   urllib3Future = _final: prev: {
     urllib3 = prev.urllib3.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + ''

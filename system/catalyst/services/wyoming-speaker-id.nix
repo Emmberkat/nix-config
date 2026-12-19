@@ -12,8 +12,7 @@ let
     tag = "v${version}";
     hash = "sha256-qh0UNMup+rVSsFsHm5JX7vwTSnHak0dZQ68aoEczo74=";
   };
-  # 3D-Speaker CAM++ zh_en "advanced" (192-dim): the service's default model.
-  # Fetched into the store so first boot needs no network.
+  # The service's default model, fetched so first boot needs no network.
   model = pkgs.fetchurl {
     url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx";
     hash = "sha256-U8qyC6jy6y9uLYnswY6I7zIiFpthtEGcvBNmZ0SkV0s=";
@@ -28,11 +27,7 @@ in
 {
   age.secrets."wyoming-speaker-id/api-token".file = ../secrets/wyoming-speaker-id/api-token.age;
 
-  # Wyoming proxy in front of faster-whisper that adds speaker recognition to
-  # the transcription result (Assist Speaker ID). The voiceprint is computed
-  # in parallel with transcription, so the pipeline does not get slower. The
-  # speaker_id custom component (homeassistant.nix) reads the speaker from the
-  # result and passes it to the conversation agent.
+  # Proxy in front of faster-whisper that adds the speaker to each transcript.
   systemd.services.wyoming-speaker-id = {
     description = "Wyoming speaker-recognition proxy (Assist Speaker ID)";
     wantedBy = [ "multi-user.target" ];

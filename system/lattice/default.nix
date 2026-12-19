@@ -49,7 +49,6 @@
   networking.hostName = "lattice";
   networking.networkmanager = {
     enable = true;
-    # Cisco AnyConnect VPN via the NetworkManager applet.
     plugins = [ pkgs.networkmanager-openconnect ];
   };
 

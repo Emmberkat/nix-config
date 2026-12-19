@@ -25,14 +25,10 @@
       mongodbPackage = pkgs.mongodb-ce;
     };
 
-    # unifi rotates its own java logs (server.log.1 and friends) but ships
-    # mongod with no rotation at all, so mongod.log grows without bound. It
-    # reached 59GB here and filled the root filesystem, which also starves
-    # /tmp and therefore nix builds.
+    # unifi ships mongod with no log rotation; it once filled the root disk.
     logrotate.settings."/var/log/unifi/mongod.log" = {
       frequency = "daily";
-      # Size as well as frequency: this log can put on gigabytes in a day, and
-      # once the disk is full mongod logs write errors, which grows it faster.
+      # This log can grow by gigabytes a day.
       size = "100M";
       rotate = 3;
       compress = true;
