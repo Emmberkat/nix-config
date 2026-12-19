@@ -36,9 +36,6 @@ in
     };
     home-assistant = {
       enable = true;
-      # Litter-Robot is not enabled: pylitterbot pulls in fastmcp, which is
-      # broken against the mcp 2.x that HA's own mcp integration requires.
-      package = pkgs.home-assistant.overrideAttrs { doInstallCheck = false; };
       # local_openai uses HTTP/2 without declaring h2, and HA runs with --skip-pip.
       extraPackages = python3Packages: with python3Packages; [ h2 ];
       customComponents = with pkgs.home-assistant-custom-components; [
