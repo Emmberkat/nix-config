@@ -169,11 +169,6 @@ in
 
     wyoming = {
       piper = {
-        # Skip the Japanese extra: pyopenjtalk-plus's tests fail on Python 3.14.
-        package = pkgs.wyoming-piper.override {
-          piper-tts = pkgs.piper-tts.override { withJapanese = false; };
-        };
-
         servers.hass = {
           enable = true;
           uri = "tcp://0.0.0.0:10200";
