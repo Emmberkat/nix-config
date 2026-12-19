@@ -19,24 +19,31 @@ in
       port = llamaPort;
       metrics = true;
 
-      # The dense 27B, not catalyst's Qwen3.6-35B-A3B MoE. This is the model
-      # measured on crystal's 7900 XTX, and on the same task it made 12 distinct
-      # tool calls and delivered an answer in 10m49s where the MoE model made 21
-      # identical repeats and died twice. llama-server fetches it into
-      # LLAMA_CACHE on first start, so there is no GGUF to copy by hand.
+      # Qwen4-35B-A3B MoE. Stock Qwen4 measured against the dense Qwen3.8-27B
+      # on this box: prompt reading is ~1.9x faster (1.8-2.1K tok/s on 24K
+      # agent prompts), decode is about even, and with thinking on it made
+      # every HA tool call, faking none. llama-server fetches both shards and
+      # the mmproj into LLAMA_CACHE on first start.
       #
-      # Uncensored (abliterated) build: huihui-ai re-quantizes straight from
-      # unsloth's own GGUF weights, so this file is the same base model and
-      # the same dynamic quant family as unsloth/Qwen3.8-27B-GGUF, just with
-      # refusals ablated. huihui-ai's card notes MTP and the vision tower are
-      # left unmodified, so draft-mtp below still applies.
+      # This build is UkisAI's Swift fine-tune (trained to spend fewer
+      # thinking tokens), uncensored with Heretic: its card reports 3/208
+      # refusals and MMLU within 0.25 pt, with the routed experts and the MTP
+      # layer untouched. Unlike AtomicChat's uncensored Qwen4, it carries
+      # Qwen's updated (Dec 7) MTP layer, whose 2nd and 3rd drafts are
+      # accepted far more often.
       #
-      # Q4_K_XL, not Q6_K_XL: Q6_K_XL decoded at ~37 tok/s against IQ4_XS's
-      # ~53 on kuzco, and published task benchmarks put Q4_K_XL level with
-      # Q6 and bf16 while its KL divergence is about half of IQ4_XS's.
-      hf-repo = "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF";
-      hf-file = "Huihui-Qwen3.8-27B-abliterated-UD-Q4_K_XL.gguf";
-      alias = "Qwen3.8-27B";
+      # UD-Q4_K_XL: the same layout and size (23.0 GiB on the GPUs) as
+      # unsloth's UD-Q4_K_XL that the pool sizes below were measured with.
+      # Shard 2 is the 10.7 GiB n-gram table, which stays in host RAM.
+      hf-repo = "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF";
+      hf-file = "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00001-of-00002.gguf";
+      alias = "Qwen4-35B-A3B";
+
+      # The n-gram table is looked up a few rows per token, so it doesn't need
+      # VRAM; lazy mode reads those rows from the mmapped file on demand.
+      override-tensor = "per_layer_token_embd=CPU";
+      load-mode = "mmap";
+      lazy-mode = "on";
 
       n-gpu-layers = 99;
       # Both cards compute every layer together instead of taking turns:
@@ -46,13 +53,11 @@ in
       # Otherwise the iGPU (ROCm2) joins the split and the allreduce falls
       # back to a slow host-staged path.
       device = "ROCm0,ROCm1";
-      # The KV pool shared by all slots. Measured in tensor mode with Q4_K_XL:
-      # each extra 128K costs 3.5 GiB per card (~57 KiB/token incl. the MTP
-      # draft KV), and 384K peaked at 21.7 and 20.0 of 24.0 GiB with an image
-      # in flight. At 256K, four 85K chats generating at once overflowed the
-      # pool and every one of them failed with "Context size has been
-      # exceeded" (as on 2026-12-03); at 384K all four completed. 448K, or
-      # Q5_K_XL weights on top of 384K, would leave under 1 GiB on card1.
+      # The KV pool shared by all slots. With Qwen4 Q4 weights in tensor mode,
+      # 384K peaked at 21.5 and 19.8 of 24.0 GiB with an image in flight; each
+      # extra 128K costs ~1.7 GiB per card. At 256K, four 85K chats generating
+      # at once overflowed the pool and every one of them failed with "Context
+      # size has been exceeded" (as on 2026-12-03, with the 27B).
       ctx-size = 393216;
       # Each chat stays at the model's trained 256K window; /props reports
       # this, so Hermes keeps compacting at 0.75 of 256K.
@@ -87,8 +92,9 @@ in
       # Default output cap for requests without max_tokens; a repetition
       # loop once generated 186K tokens over 70 minutes.
       n-predict = 32768;
-      # Multi-token prediction. Measured on Q6_K_XL: ~0.5-0.9 draft
-      # acceptance, 43-65 tok/s at <25K depth.
+      # Multi-token prediction from the MTP layer in the GGUF. With Qwen's
+      # original MTP layer kuzco measured only ~0.35-0.65 acceptance; the
+      # updated layer in this build drafts tokens 2 and 3 far better.
       spec-type = "draft-mtp";
       jinja = "";
       # Cap thinking so a squeezed context can't eat the whole output budget.
@@ -100,9 +106,14 @@ in
       # worst-case prompt depth.
       reasoning-budget = 4096;
 
-      temp = 0.6;
+      # Qwen4's thinking-mode preset. Clients must leave thinking on (the
+      # model's default effort is high; "low" is fine for Home Assistant):
+      # with thinking off it sometimes answered "Done" without calling the
+      # tool, and on the 27B's temp 0.6 it failed more HA commands.
+      temp = 1.0;
       top-k = 20;
       top-p = 0.95;
+      min-p = 0.0;
       presence-penalty = 0.0;
     };
   };

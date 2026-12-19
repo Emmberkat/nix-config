@@ -146,7 +146,7 @@ in
           HINDSIGHT_API_LLM_PROVIDER = "openai";
           HINDSIGHT_API_LLM_BASE_URL = "http://10.1.0.2:8041/v1";
           HINDSIGHT_API_LLM_API_KEY = "llama-cpp-local";
-          HINDSIGHT_API_LLM_MODEL = "Qwen3.8-27B";
+          HINDSIGHT_API_LLM_MODEL = "Qwen4-35B-A3B";
           HINDSIGHT_API_LLM_EXTRA_BODY = builtins.toJSON {
             chat_template_kwargs.enable_thinking = false;
           };
