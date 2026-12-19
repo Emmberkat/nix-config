@@ -1,6 +1,5 @@
 _: {
-  # Lets browsers open USB serial ports (/dev/ttyACM*) for Web Serial flashers
-  # such as ESP Web Tools.
+  # Web Serial flashers (ESP Web Tools) open /dev/ttyACM*.
   users.users.emmberkat.extraGroups = [ "dialout" ];
 
   home-manager.users.emmberkat.programs = {

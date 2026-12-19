@@ -1,7 +1,6 @@
 { config, ... }:
 {
-  # Runner registered once in Forgejo's org settings; the token must have no
-  # trailing newline (the runner reads it verbatim).
+  # Registered in Forgejo's org settings; the token file must have no trailing newline.
   age.secrets."forgejo-runner/token".file = ../secrets/forgejo-runner/token.age;
 
   services = {
@@ -14,9 +13,7 @@
           HTTP_ADDR = "127.0.0.1";
           HTTP_PORT = 3000;
         };
-        # Public repos are readable without signing in (e.g. a fork cargo
-        # fetches as a dependency); everything else stays private, and new
-        # repos start private. The explore pages still need a login.
+        # Public repos are readable without signing in (cargo fetches a fork); new repos are private.
         service = {
           DISABLE_REGISTRATION = true;
           REQUIRE_SIGNIN_VIEW = false;

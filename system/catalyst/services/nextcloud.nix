@@ -38,11 +38,7 @@
         default_phone_region = "US";
         log_type = "systemd";
         serverid = 0;
-        # Soft auto-provisioning (user_oidc's defaults, pinned here): an OIDC
-        # login whose uid matches an existing Nextcloud user signs in as that
-        # user; unknown uids get a new account. App passwords (the "hermes"
-        # MCP user, desktop/mobile sync) keep working, and so does the
-        # password login form (allow_multiple_user_backends defaults to on).
+        # user_oidc's defaults, pinned: an OIDC uid that matches a user signs in as them.
         user_oidc = {
           auto_provision = true;
           soft_auto_provision = true;
@@ -60,8 +56,6 @@
           cookbook
           user_oidc
           ;
-        # v1.7.0 is the first release whose info.xml allows Nextcloud 35
-        # (v1.3.0 capped at 34, which fails extraAppsCheckVersionRanges).
         integration_immich = pkgs.fetchNextcloudApp {
           url = "https://github.com/xXRoxXeRXx/integration_immich/releases/download/v1.7.0/integration_immich.tar.gz";
           hash = "sha256-BgZzbYCmY4qvcFB4Pb6TVyH9mZS1pXcCnasnM3CN9Hc";
@@ -73,9 +67,7 @@
 
   };
 
-  # Pocket ID (pocketid.nix) login provider for user_oidc. It lives only in
-  # Nextcloud's DB (user_oidc has no config.php equivalent), so it is created
-  # once by hand, not on every boot. Re-run after a fresh DB or to change it:
+  # Pocket ID provider. It lives only in Nextcloud's DB; create it once by hand:
   #
   #   sudo nextcloud-occ user_oidc:provider pocketid \
   #     --clientid=bf5eae97-a695-4124-a9e5-0492d3267ebc \
@@ -87,10 +79,7 @@
   #     --mapping-display-name=name \
   #     --mapping-email=email
   #
-  # The Pocket ID client is Public (PKCE S256, used automatically since the
-  # discovery doc advertises it). user_oidc has no public-client mode and
-  # always sends a client secret, which Pocket ID ignores for public clients,
-  # so the secret above is a fixed non-secret placeholder. Redirect URI on the
-  # client: https://nextcloud.emmberkat.com/apps/user_oidc/code
+  # The secret is a placeholder: user_oidc always sends one, Pocket ID ignores it.
+  # Redirect URI: https://nextcloud.emmberkat.com/apps/user_oidc/code
 
 }

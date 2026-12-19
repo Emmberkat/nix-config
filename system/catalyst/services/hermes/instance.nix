@@ -1,6 +1,4 @@
-# What every Hermes instance on catalyst gets: its own system user with state
-# in /var/lib/<user>, the gateway, and a dashboard behind its own vhost and
-# Pocket ID client. Each instance file adds only what is its own.
+# Shared by every Hermes instance on catalyst.
 {
   user,
   port,
@@ -11,10 +9,7 @@
 let
   agentPkg = config.home-manager.users.${user}.services.hermes-agent.package;
 
-  # The plugin and client live in the same vectorize-io/hindsight monorepo as
-  # the server. Build them from the server package's own source, so they move
-  # with nixpkgs' hindsight-api-slim (bumped by the flake.lock workflow) and
-  # always match the server's API version.
+  # From the server's own source, so the plugin and client match its API.
   hindsightSrc = pkgs.hindsight-api-slim.src;
 
   # Its dependencies all ship in the agent's venv; listing them here would

@@ -1,13 +1,9 @@
 { config, pkgs, ... }:
 
 let
-  # emmberkat's Nextcloud account owns the Music folder (the same account the
-  # nextcloud-mcp-server authenticates as). The app-password is an age secret.
   ncUser = "emmberkat";
   ncHost = "nextcloud.emmberkat.com";
-  # The Jellyfin music library on local btrfs. nextcloudcmd keeps its sync DB
-  # here, so the dir must be writable by emmberkat (it is: group-writable by
-  # jellyfin, and emmberkat is a member of that group).
+  # nextcloudcmd keeps its sync DB here, so emmberkat must be able to write it.
   localDir = "/mnt/media/music";
 in
 {
@@ -29,8 +25,7 @@ in
       Group = "jellyfin";
       # New files must land world-readable (644) so Jellyfin can stream them.
       UMask = "0022";
-      # nextcloudcmd is a Qt app and core-dumps without a display; offscreen
-      # gives it a headless platform so the oneshot can run unattended.
+      # nextcloudcmd is a Qt app and core-dumps without a display.
       Environment = [ "QT_QPA_PLATFORM=offscreen" ];
       EnvironmentFile = [ config.age.secrets."nextcloud-music-sync/password".path ];
       ExecStart = ''
@@ -50,7 +45,6 @@ in
     description = "Periodically sync the Jellyfin music library from Nextcloud";
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      # Every 10 minutes. Persistent=true catches up a missed run after downtime.
       OnCalendar = "*:0/10";
       Persistent = true;
       AccuracySec = "1min";

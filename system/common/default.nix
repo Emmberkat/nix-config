@@ -46,10 +46,7 @@
     nh
   ];
 
-  # Default flake for `nh os`: nh picks this host's entry from
-  # nixosConfigurations, so `nh os boot`/`switch` need no arguments.
-  # sessionVariables (not variables) so PAM puts it in
-  # /etc/pam/environment and it is visible to sudo'd commands.
+  # sessionVariables, so sudo'd `nh os` sees it too.
   environment.sessionVariables.NH_OS_FLAKE = "github:Emmberkat/nix-config";
 
   nix = {
@@ -63,11 +60,7 @@
         "root"
         "@wheel"
       ];
-      # Enabled, not merely permitted. These are also declared in the flake's
-      # nixConfig, but flake nixConfig is ignored without --accept-flake-config,
-      # so local builds silently fell back to cache.nixos.org alone and
-      # recompiled every CUDA package. CI passes that flag and so was already
-      # getting the cache; this makes workstation builds match.
+      # Not just trusted: flake nixConfig is ignored without --accept-flake-config.
       substituters = [
         "https://cache.nixos-cuda.org"
         "https://nix.emmberkat.com"

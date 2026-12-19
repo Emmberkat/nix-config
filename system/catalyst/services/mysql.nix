@@ -1,7 +1,6 @@
 { pkgs, ... }:
 {
-  # Local clients sign in over the socket as their own Unix user. LAN clients
-  # get TLS-only TCP; the read-only account is made once by hand:
+  # Read-only LAN account, created once by hand:
   #   sudo mysql -e "CREATE USER 'muster_ro'@'10.%' IDENTIFIED BY RANDOM PASSWORD; GRANT SELECT ON muster.* TO 'muster_ro'@'10.%'"
   services.mysql = {
     enable = true;

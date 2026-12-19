@@ -5,11 +5,9 @@ in
   services = {
     prometheus = {
       enable = true;
-      # The UI is served by the vhost below, so the port stays on loopback.
       listenAddress = "127.0.0.1";
       webExternalUrl = "https://${promHost}/";
-      # 15s instead of the default 1m so fan and temperature changes during
-      # GPU load stay visible.
+      # 15s so fan and temperature changes under GPU load stay visible.
       globalConfig.scrape_interval = "15s";
       scrapeConfigs = [
         {
@@ -47,11 +45,7 @@ in
       ];
     };
 
-    # Prometheus has no auth of its own, so it joins the existing oauth2-proxy
-    # (configured in comfyui.nix, Pocket ID client) as a second protected
-    # vhost. The session cookie is shared across *.emmberkat.com so one
-    # Pocket ID login covers both apps; the /oauth2/ callback stays on the
-    # comfy emmberkat vhost that owns the client's registered redirect URL.
+    # Shares comfyui.nix's oauth2-proxy; the callback stays on the comfy vhost.
     oauth2-proxy = {
       cookie.domain = ".emmberkat.com";
       nginx.virtualHosts.${promHost} = { };

@@ -41,17 +41,12 @@ in
   users = {
     users = {
       emmberkat.extraGroups = [ "jellyfin" ];
-      # Read-only journal access for the agent (journalctl, no sudo needed).
       hermes.extraGroups = [ "systemd-journal" ];
     };
   };
 
   security.sudo.extraRules = [
-    # Let the agent deploy this host: the standard `nh os switch --refresh`
-    # (flake from NH_OS_FLAKE, see system/common) as root without a password.
-    # Mirrors the btrbk module's pattern of listing both the store path and
-    # the /run/current-system/sw/bin path, so the rule keeps working across
-    # nixpkgs updates.
+    # Both paths, as the btrbk module does, so the rule survives nixpkgs updates.
     {
       users = [ "hermes" ];
       commands = [

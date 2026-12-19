@@ -75,10 +75,7 @@ in
         ];
       };
 
-      # Notes, calendar/tasks, contacts, files, cookbook, news, mail, ... as
-      # the dedicated "hermes" Nextcloud user. The app password is resolved
-      # from $HERMES_HOME/.env (hermes/nextcloud-env) when the server is
-      # spawned, so only the placeholder reaches the store.
+      # The app password is read from $HERMES_HOME/.env at spawn, not from the store.
       nextcloud = {
         command = lib.getExe pkgs.nextcloud-mcp-server;
         args = [
@@ -93,12 +90,8 @@ in
         };
       };
 
-      # Self-hosted 40K collection tracker, MCP over HTTP. Muster takes Pocket
-      # ID access tokens for its API (resource https://muster.emmberkat.com,
-      # scopes muster:read/muster:write) and says where to sign in (RFC 9728),
-      # so the URL is the public one: the token's resource must match it.
-      # Sign in once with `hermes mcp login muster` (device code); the tokens
-      # live in $HERMES_HOME/mcp-tokens/, outside the store, and survive deploys.
+      # The public URL: the Pocket ID token's resource must match it.
+      # Sign in once with `hermes mcp login muster`.
       muster = {
         url = "https://muster.emmberkat.com/mcp";
         auth = "oauth";
@@ -113,10 +106,7 @@ in
         base_url = "http://10.1.0.2:8041/v1";
         api_key = "llama-cpp-local";
         default = "Qwen4-35B-A3B";
-        # Hermes can't look up a local GGUF's capabilities, so it assumes
-        # text-only and sends every image through vision_analyze, which only
-        # passes a text description to the model. kuzco loads the mmproj
-        # (/props reports vision), so send images to the model directly.
+        # Hermes can't detect vision for a local GGUF; kuzco loads the mmproj.
         supports_vision = true;
       };
 
@@ -125,11 +115,8 @@ in
         auto_load = [ "field-guide" ];
       };
 
-      # mcpServers has no oauth option. Muster's own public Pocket ID client
-      # (PKCE, no secret), since Pocket ID has no dynamic registration; the
-      # device flow because catalyst has no browser. The device flow requests
-      # only the configured scope (it ignores Muster's scopes_supported), so
-      # without it Pocket ID issues a token with no Muster permissions.
+      # Device flow (no browser on catalyst). The scope must be explicit, or the
+      # token carries no Muster permissions.
       mcp_servers.muster.oauth = {
         client_id = "f4b5eabb-ca92-4187-a0aa-d713073f6e43";
         flow = "device";
@@ -142,8 +129,6 @@ in
         "git-review"
       ];
 
-      # Lets the agent pick a model per delegate_task subagent. Tasks that
-      # pick none run on the parent's model.
       delegation = {
         backend = "model_map";
         backends.model_map.options = [
