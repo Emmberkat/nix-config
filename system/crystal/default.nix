@@ -30,9 +30,6 @@
     udev.packages = [ pkgs.vial ];
   };
 
-  # Temporarily used for iOS access
-  services.usbmuxd.enable = true;
-
   systemd = {
     network = {
       enable = true;
