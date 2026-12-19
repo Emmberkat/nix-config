@@ -112,7 +112,7 @@ in
         provider = "custom";
         base_url = "http://10.1.0.2:8041/v1";
         api_key = "llama-cpp-local";
-        default = "Qwen3.8-27B";
+        default = "Qwen4-35B-A3B";
         # Hermes can't look up a local GGUF's capabilities, so it assumes
         # text-only and sends every image through vision_analyze, which only
         # passes a text description to the model. kuzco loads the mmproj
@@ -165,7 +165,7 @@ in
             description = "Local model on kuzco; private and free, but slower and weaker.";
             base_url = "http://10.1.0.2:8041/v1";
             api_key = "llama-cpp-local";
-            model = "Qwen3.8-27B";
+            model = "Qwen4-35B-A3B";
           }
         ];
       };
