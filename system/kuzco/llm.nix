@@ -31,7 +31,9 @@ in
       # Otherwise the iGPU joins the tensor split.
       device = "ROCm0,ROCm1";
       # Shared by all slots; at 256K, four long chats overflowed it.
-      ctx-size = 393216;
+      ctx-size = 524288;
+      # On the GPU the vision encoder sits on ROCm0 alone, which then fills up first.
+      no-mmproj-offload = "";
       kv-unified-per-slot = 262144;
       # Home Assistant pins itself to slot 1 (llamacpp_id_slot, set in HA).
       parallel = 4;
