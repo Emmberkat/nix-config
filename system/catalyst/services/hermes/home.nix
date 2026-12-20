@@ -105,13 +105,12 @@ in
         provider = "custom";
         base_url = "http://10.1.0.2:8041/v1";
         api_key = "llama-cpp-local";
-        default = "Qwen4-35B-A3B";
+        default = "Muse-Glimmer-1.5";
         # Hermes can't detect vision for a local GGUF; kuzco loads the mmproj.
         supports_vision = true;
       };
 
-      # Qwen4's template rejects "medium" (it only has low, high and xhigh).
-      agent.reasoning_overrides."Qwen4-35B-A3B" = "xhigh";
+      agent.reasoning_overrides."Muse-Glimmer-1.5" = "xhigh";
 
       skills = {
         external_dirs = [ "${pkgs.field-guide-skill}" ];
@@ -153,7 +152,7 @@ in
             description = "Local model on kuzco; private and free, but slower and weaker.";
             base_url = "http://10.1.0.2:8041/v1";
             api_key = "llama-cpp-local";
-            model = "Qwen4-35B-A3B";
+            model = "Muse-Glimmer-1.5";
             reasoning_effort = "xhigh";
           }
         ];

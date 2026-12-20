@@ -4,11 +4,46 @@
 }:
 let
   llamaPort = 8041;
+
+  # nixpkgs has 1.1.1, which can't load Muse Glimmer 1.5's vision projector.
+  llamaSrc = pkgs.fetchFromGitHub {
+    owner = "ggml-org";
+    repo = "llama.cpp";
+    tag = "b13544";
+    hash = "sha256-0fPBAebn5V8D954P4PUiwDVL8+VmlG0/DLkDwwspaUU=";
+  };
+  llama-cpp =
+    (pkgs.pkgsRocm.llama-cpp.override { rocmGpuTargets = [ "gfx1100" ]; }).overrideAttrs
+      (old: {
+        version = "1.2.0-b13544";
+        src = llamaSrc;
+        npmDeps = pkgs.fetchNpmDeps {
+          name = "llama-cpp-b13544-npm-deps";
+          src = llamaSrc;
+          sourceRoot = "${llamaSrc.name}/ui/apps/chat";
+          hash = "sha256-DTRhawes52okfj8z8F5fhrU7KeAOUoxyAcb1xaaRyiw=";
+        };
+        # nixpkgs bakes its build number and commit into the flags.
+        cmakeFlags = map (builtins.replaceStrings
+          [ "=12977" "=1579b02" ]
+          [
+            "=13544"
+            "=9dfd26f"
+          ]
+        ) old.cmakeFlags;
+      });
+
+  metaRepo = "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/916bf4e6737f6e99751310a7d4c569f21da516aa";
+  # llama.cpp can only download a draft model by quant tag, which also matches Meta's main file.
+  drafter = pkgs.fetchurl {
+    url = "${metaRepo}/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf";
+    hash = "sha256-9gq23uEIfYMM6hYei5qgGQ/k4d2FenjKqJKqJmT0YdI=";
+  };
 in
 {
   services.llama-cpp = {
     enable = true;
-    package = pkgs.pkgsRocm.llama-cpp;
+    package = llama-cpp;
 
     openFirewall = true;
 
@@ -17,24 +52,19 @@ in
       port = llamaPort;
       metrics = true;
 
-      hf-repo = "OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF";
-      hf-file = "Swift-Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00001-of-00002.gguf";
-      alias = "Qwen4-35B-A3B";
-
-      # The n-gram table needs no VRAM; lazy mode reads its rows on demand.
-      override-tensor = "per_layer_token_embd=CPU";
-      load-mode = "mmap";
-      lazy-mode = "on";
+      model-url = "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/8ef2a4b676103e8541a885c86f28203a9b0e49d4/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf";
+      # Meta's projector and drafter work with these weights.
+      mmproj-url = "${metaRepo}/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf";
+      alias = "Muse-Glimmer-1.5";
+      # llama.cpp caps images at 1024 tokens by default; the model takes up to 4096.
+      image-max-tokens = 4096;
 
       n-gpu-layers = 99;
-      split-mode = "tensor";
-      # Otherwise the iGPU joins the tensor split.
+      # Layer split: with the tensor split the DFlash drafter crashes on load.
+      # Otherwise the iGPU gets a share of the layers.
       device = "ROCm0,ROCm1";
       # Shared by all slots; at 256K, four long chats overflowed it.
       ctx-size = 524288;
-      # On the GPU the vision encoder sits on ROCm0 alone, which then fills up first.
-      no-mmproj-offload = "";
-      kv-unified-per-slot = 262144;
       # Home Assistant pins itself to slot 1 (llamacpp_id_slot, set in HA).
       parallel = 4;
       kv-unified = "";
@@ -44,17 +74,15 @@ in
       # q4_0 K hurts long-context recall; mixed q8_0/q4_0 has no flash-attn kernel.
       cache-type-k = "q8_0";
       cache-type-v = "q8_0";
-      cache-type-k-draft = "q8_0";
-      cache-type-v-draft = "q8_0";
       # For requests without max_tokens; a repetition loop once ran to 186K tokens.
       n-predict = 32768;
-      spec-type = "draft-mtp";
+      model-draft = "${drafter}";
+      spec-type = "draft-dflash";
+      spec-draft-n-max = 15;
+      n-gpu-layers-draft = 99;
       jinja = "";
-      # Keeps thinking from using up the output budget when the context is nearly full.
-      reasoning-budget = 16384;
 
       # The GGUF sets temp, top-k and top-p but not min-p, whose llama.cpp default is 0.05.
-      # Clients must leave thinking on, or tool calls get skipped.
       min-p = 0.0;
     };
   };

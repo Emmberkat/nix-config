@@ -334,7 +334,7 @@ in
       settings.genai.kuzco = {
         provider = "llamacpp";
         base_url = "http://10.1.0.2:8041";
-        model = "Qwen4-35B-A3B";
+        model = "Muse-Glimmer-1.5";
         roles = [ "chat" "descriptions" ];
       };
       settings.mqtt = {
