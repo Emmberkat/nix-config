@@ -37,7 +37,12 @@ jobs:
           sudo install -d -o "$USER" /nix
           sudo install -d -o "$USER" /mnt/nixroot
           sudo mount --bind /mnt/nixroot /nix
+      # Ubuntu blocks unprivileged user namespaces, so Nix silently builds unsandboxed
+      # and compilers that aren't cc-wrapped pick up the runner's /lib.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: nixbuild/nix-quick-install-action@v35
+        with:
+          nix_conf: sandbox-fallback = false
       - run: nix build -L ".#${{ matrix.attr }}" --no-update-lock-file --accept-flake-config --fallback
       - name: Push locally built paths to cache
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
