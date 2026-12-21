@@ -71,14 +71,13 @@ in
       flash-attn = "on";
       # The 8 GiB default holds one long-chat snapshot, so every turn re-prefilled.
       cache-ram = 24576;
-      # q4_0 K hurts long-context recall; mixed q8_0/q4_0 has no flash-attn kernel.
-      cache-type-k = "q8_0";
-      cache-type-v = "q8_0";
       # For requests without max_tokens; a repetition loop once ran to 186K tokens.
       n-predict = 32768;
       model-draft = "${drafter}";
       spec-type = "draft-dflash";
       spec-draft-n-max = 15;
+      # Cuts each draft where the drafter is unsure; full-length drafts mostly fail at long context.
+      spec-draft-p-min = 0.5;
       n-gpu-layers-draft = 99;
       jinja = "";
 
