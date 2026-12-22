@@ -158,6 +158,9 @@ in
         ];
       };
       image_gen.provider = "comfyui";
+
+      # Persistent browser profile, so logins survive sessions.
+      browser.user_data_dir = "/var/lib/hermes/.hermes/hermes-browser-profile";
     };
 
     extraPackages = [ pkgs.bitwarden-cli ];
