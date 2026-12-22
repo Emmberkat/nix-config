@@ -32,6 +32,8 @@
 
   networking.networkmanager.enable = true;
 
+  users.users.emmberkat.extraGroups = [ "networkmanager" ];
+
   services.greetd = {
     enable = true;
     settings = {
