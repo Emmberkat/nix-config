@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   ...
 }:
@@ -71,6 +72,8 @@ in
       flash-attn = "on";
       # The 8 GiB default holds one long-chat snapshot, so every turn re-prefilled.
       cache-ram = 24576;
+      cache-disk = "/var/cache/llama-cpp/prompts";
+      cache-disk-max-size = 65536;
       # For requests without max_tokens; a repetition loop once ran to 186K tokens.
       n-predict = 32768;
       model-draft = "${drafter}";
@@ -90,5 +93,10 @@ in
   systemd.services.llama-cpp = {
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
+    # llama-server doesn't create the disk cache directory.
+    serviceConfig.CacheDirectory = lib.mkForce [
+      "llama-cpp"
+      "llama-cpp/prompts"
+    ];
   };
 }
