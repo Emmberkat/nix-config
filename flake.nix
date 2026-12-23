@@ -62,6 +62,10 @@
       url = "github:cbcoutinho/nextcloud-mcp-server/v0.198.0";
       flake = false;
     };
+    gmkit = {
+      url = "github:johnlindquist/gmkit/v0.4.0";
+      flake = false;
+    };
     field-guide = {
       url = "github:Emmberkat/field-guide";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -80,6 +84,7 @@
       uv2nix,
       pyproject-build-systems,
       nextcloud-mcp-server,
+      gmkit,
       field-guide,
       ...
     }:
@@ -92,6 +97,10 @@
           inherit pyproject-nix uv2nix pyproject-build-systems;
         };
         field-guide-skill = field-guide.packages.${pkgs.stdenv.hostPlatform.system}.skill;
+        gmkit = pkgs.callPackage ./pkgs/gmkit.nix {
+          src = gmkit;
+          version = "v0.4.0";
+        };
       };
 
       # Modules every host gets. Importing a module only declares its

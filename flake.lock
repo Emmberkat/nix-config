@@ -61,6 +61,23 @@
         "type": "github"
       }
     },
+    "gmkit": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783235601,
+        "narHash": "sha256-sNWMbJcs42HOjfFytqvcDOkdzzVo6qNYHRkrtePlens=",
+        "owner": "johnlindquist",
+        "repo": "gmkit",
+        "rev": "c714f8ea1602d9c61876a87a44f6984ba3aeb4c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "johnlindquist",
+        "ref": "v0.4.0",
+        "repo": "gmkit",
+        "type": "github"
+      }
+    },
     "hermes-agent": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -218,6 +235,7 @@
       "inputs": {
         "agenix": "agenix",
         "field-guide": "field-guide",
+        "gmkit": "gmkit",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",
         "nextcloud-mcp-server": "nextcloud-mcp-server",
