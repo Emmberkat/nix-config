@@ -65,8 +65,35 @@ in
     };
   };
 
-  home-manager.users.hermes.services.hermes-agent = {
+  home-manager.users.hermes = {
+    home.packages = [ pkgs.gmkit ];
+
+    # Without it, gmcli mcp auto-starts a daemon that exits after 10 idle
+    # minutes; staying connected keeps the pairing refreshed and the archive live.
+    # Sends go out directly; Hermes confirms each text in chat first.
+    systemd.user.services.gmcli = {
+      Unit.Description = "gmkit Google Messages daemon";
+      Service = {
+        ExecStart = "${lib.getExe pkgs.gmkit} serve --read-only=false --sends direct";
+        # always: re-pairing (gmcli auth) stops the daemon with a clean exit.
+        # Backoff so a persistent error doesn't redo the phone import every 30s.
+        Restart = "always";
+        RestartSec = 30;
+        RestartSteps = 6;
+        RestartMaxDelaySec = "1h";
+      };
+      Install.WantedBy = [ "default.target" ];
+    };
+
+    services.hermes-agent = {
     mcpServers = {
+      # Google Messages (RCS/SMS/MMS) via gmkit: `gmcli mcp` auto-starts
+      # the `gmcli serve` daemon. Pair once with `gmcli auth` (QR).
+      google-messages = {
+        command = lib.getExe pkgs.gmkit;
+        args = [ "mcp" ];
+      };
+
       github = {
         command = "npx";
         args = [
@@ -189,5 +216,6 @@ in
       config.age.secrets."hermes/nextcloud-env".path
       config.age.secrets."hermes/forgejo-env".path
     ];
+  };
   };
 }
