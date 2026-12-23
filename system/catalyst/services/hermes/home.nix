@@ -110,8 +110,6 @@ in
         supports_vision = true;
       };
 
-      agent.reasoning_overrides."Muse-Glimmer-1.5" = "xhigh";
-
       skills = {
         external_dirs = [ "${pkgs.field-guide-skill}" ];
         auto_load = [ "field-guide" ];
@@ -153,7 +151,6 @@ in
             base_url = "http://10.1.0.2:8041/v1";
             api_key = "llama-cpp-local";
             model = "Muse-Glimmer-1.5";
-            reasoning_effort = "xhigh";
           }
         ];
       };
