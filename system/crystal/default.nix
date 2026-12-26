@@ -54,6 +54,7 @@
 
   environment.systemPackages = with pkgs; [
     vial
+    vera20k
   ];
 
   fileSystems = {
