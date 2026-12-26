@@ -4,6 +4,7 @@
     ./comfyui.nix
     ./forgejo.nix
     ./garage.nix
+    ./gifts.nix
     ./grafana.nix
     ./homeassistant.nix
     ./hermes
