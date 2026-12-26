@@ -101,6 +101,7 @@
           src = gmkit;
           version = "v0.4.0";
         };
+        vera20k = pkgs.callPackage ./pkgs/vera20k.nix { };
       };
 
       # Modules every host gets. Importing a module only declares its
