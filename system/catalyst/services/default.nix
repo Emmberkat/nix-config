@@ -18,6 +18,7 @@
     ./nextcloud-music-sync.nix
     ./pocketid.nix
     ./prometheus.nix
+    ./protonmail-bridge.nix
     ./qbittorrent.nix
     ./searx.nix
     ./unifi.nix
