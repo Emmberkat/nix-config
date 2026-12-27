@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
@@ -27,7 +28,18 @@ let
   );
 in
 {
-  age.secrets."wyoming-speaker-id/api-token".file = ../secrets/wyoming-speaker-id/api-token.age;
+  sops = {
+    secrets.wyoming-speaker-id-api-token = {
+      sopsFile = ../secrets/wyoming-speaker-id.yaml;
+      key = "api_token";
+    };
+    templates."wyoming-speaker-id.env" = {
+      content = lib.generators.toKeyValue { } {
+        SPEAKER_ID_API_TOKEN = config.sops.placeholder.wyoming-speaker-id-api-token;
+      };
+      restartUnits = [ "wyoming-speaker-id.service" ];
+    };
+  };
 
   # Proxy in front of faster-whisper that adds the speaker to each transcript.
   systemd.services.wyoming-speaker-id = {
@@ -46,7 +58,7 @@ in
       DynamicUser = true;
       User = "wyoming-speaker-id";
       StateDirectory = "wyoming-speaker-id";
-      EnvironmentFile = config.age.secrets."wyoming-speaker-id/api-token".path;
+      EnvironmentFile = config.sops.templates."wyoming-speaker-id.env".path;
       Environment = [
         "SPEAKER_ID_URI=tcp://127.0.0.1:10350"
         "SPEAKER_ID_UPSTREAM=tcp://127.0.0.1:10300"

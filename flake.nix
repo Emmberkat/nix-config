@@ -21,6 +21,10 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-github-actions = {
       url = "github:nix-community/nix-github-actions";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -77,6 +81,7 @@
       nixpkgs,
       home-manager,
       agenix,
+      sops-nix,
       nix-github-actions,
       hermes-agent,
       systems,
@@ -183,6 +188,7 @@
         ];
 
         catalyst = mkHost [
+          sops-nix.nixosModules.sops
           ./system/catalyst
         ];
 

@@ -38,6 +38,14 @@ in
 
   networking.hostName = "catalyst";
 
+  sops = {
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = [ ];
+    };
+    gnupg.sshKeyPaths = [ ];
+  };
+
   users = {
     users = {
       emmberkat.extraGroups = [ "jellyfin" ];
