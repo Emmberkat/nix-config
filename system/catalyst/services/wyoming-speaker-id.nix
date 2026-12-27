@@ -53,20 +53,20 @@ in
       "network-online.target"
       "wyoming-faster-whisper-hass.service"
     ];
+    environment = {
+      SPEAKER_ID_URI = "tcp://127.0.0.1:10350";
+      SPEAKER_ID_UPSTREAM = "tcp://127.0.0.1:10300";
+      SPEAKER_ID_DATA = "/var/lib/wyoming-speaker-id";
+      SPEAKER_ID_MODEL = "${model}";
+      SPEAKER_ID_THREADS = "2";
+      PYTHONPATH = "${src}/speaker_id";
+    };
     serviceConfig = {
       Type = "simple";
       DynamicUser = true;
       User = "wyoming-speaker-id";
       StateDirectory = "wyoming-speaker-id";
       EnvironmentFile = config.sops.templates."wyoming-speaker-id.env".path;
-      Environment = [
-        "SPEAKER_ID_URI=tcp://127.0.0.1:10350"
-        "SPEAKER_ID_UPSTREAM=tcp://127.0.0.1:10300"
-        "SPEAKER_ID_DATA=/var/lib/wyoming-speaker-id"
-        "SPEAKER_ID_MODEL=${model}"
-        "SPEAKER_ID_THREADS=2"
-        "PYTHONPATH=${src}/speaker_id"
-      ];
       ExecStart = "${app}/bin/python -m wyoming_speaker_id";
       Restart = "on-failure";
       ProtectSystem = "strict";
