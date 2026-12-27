@@ -17,13 +17,23 @@ in
         {
           job_name = "node";
           static_configs = [
-            { targets = [ "127.0.0.1:9100" "10.1.0.2:9100" ]; }
+            {
+              targets = [
+                "127.0.0.1:9100"
+                "10.1.0.2:9100"
+              ];
+            }
           ];
         }
         {
           job_name = "smartctl";
           static_configs = [
-            { targets = [ "127.0.0.1:9633" "10.1.0.2:9633" ]; }
+            {
+              targets = [
+                "127.0.0.1:9633"
+                "10.1.0.2:9633"
+              ];
+            }
           ];
         }
         {
@@ -64,7 +74,10 @@ in
 
   systemd.services.oauth2-proxy = {
     # OIDC discovery goes through nginx to Pocket ID and fails until both are up.
-    after = [ "nginx.service" "pocket-id.service" ];
+    after = [
+      "nginx.service"
+      "pocket-id.service"
+    ];
     serviceConfig.RestartSec = "5s";
   };
 }

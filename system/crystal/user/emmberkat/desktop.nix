@@ -1,49 +1,5 @@
+_:
 {
-  config,
-  ...
-}:
-{
-  age.secrets = {
-    "syncthing/cert".file = ./secrets/syncthing/cert.age;
-    "syncthing/key".file = ./secrets/syncthing/key.age;
-  };
-
-  services.syncthing = {
-    enable = true;
-    cert = config.age.secrets."syncthing/cert".path;
-    key = config.age.secrets."syncthing/key".path;
-
-    overrideDevices = true;
-    overrideFolders = true;
-    settings = {
-      devices = {
-        "Pixel 9 Pro Fold" = {
-          id = "7CX57MN-BK5VPUZ-LY24SUX-DY6URT2-ZLE4MJR-LWUJEC5-45LNELE-B33HRQY";
-        };
-        "Pixel 10 Pro Fold" = {
-          id = "F7UDS5N-J5H4JYF-KS3WUD3-WCBZIVF-VNOGEQN-4AXWA3M-QY3AZHT-KCCXYAI";
-        };
-      };
-      folders = {
-        "Obsidian" = {
-          path = "~/Documents/Obsidian";
-          devices = [
-            "Pixel 9 Pro Fold"
-            "Pixel 10 Pro Fold"
-          ];
-        };
-        "Music" = {
-          path = "~/Music";
-          devices = [
-            "Pixel 9 Pro Fold"
-            "Pixel 10 Pro Fold"
-          ];
-          type = "sendonly";
-        };
-      };
-    };
-  };
-
   programs.hermes-agent.desktop.enable = true;
 
   wayland.windowManager.sway.config = {

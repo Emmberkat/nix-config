@@ -29,8 +29,7 @@ in
           org_name = "Main Org.";
         };
         security = {
-          secret_key =
-            "$__file" + "{" + config.age.secrets."grafana/secret-key".path + "}";
+          secret_key = "$__file" + "{" + config.age.secrets."grafana/secret-key".path + "}";
         };
       };
       provision = {
