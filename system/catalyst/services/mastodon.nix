@@ -1,5 +1,4 @@
-_:
-{
+_: {
   # The module generates its secrets on first activation.
   services.mastodon = {
     enable = true;

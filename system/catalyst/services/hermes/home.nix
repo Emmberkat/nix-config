@@ -86,136 +86,136 @@ in
     };
 
     services.hermes-agent = {
-    mcpServers = {
-      # Google Messages (RCS/SMS/MMS) via gmkit: `gmcli mcp` auto-starts
-      # the `gmcli serve` daemon. Pair once with `gmcli auth` (QR).
-      google-messages = {
-        command = lib.getExe pkgs.gmkit;
-        args = [ "mcp" ];
-      };
+      mcpServers = {
+        # Google Messages (RCS/SMS/MMS) via gmkit: `gmcli mcp` auto-starts
+        # the `gmcli serve` daemon. Pair once with `gmcli auth` (QR).
+        google-messages = {
+          command = lib.getExe pkgs.gmkit;
+          args = [ "mcp" ];
+        };
 
-      github = {
-        command = "npx";
-        args = [
-          "-y"
-          "@modelcontextprotocol/server-github"
-        ];
-      };
+        github = {
+          command = "npx";
+          args = [
+            "-y"
+            "@modelcontextprotocol/server-github"
+          ];
+        };
 
-      # The app password is read from $HERMES_HOME/.env at spawn, not from the store.
-      nextcloud = {
-        command = lib.getExe pkgs.nextcloud-mcp-server;
-        args = [
-          "run"
-          "--transport"
-          "stdio"
-        ];
-        env = {
-          NEXTCLOUD_HOST = "https://${config.services.nextcloud.hostName}";
-          NEXTCLOUD_USERNAME = "emmberkat";
-          NEXTCLOUD_PASSWORD = "\${NEXTCLOUD_PASSWORD}";
+        # The app password is read from $HERMES_HOME/.env at spawn, not from the store.
+        nextcloud = {
+          command = lib.getExe pkgs.nextcloud-mcp-server;
+          args = [
+            "run"
+            "--transport"
+            "stdio"
+          ];
+          env = {
+            NEXTCLOUD_HOST = "https://${config.services.nextcloud.hostName}";
+            NEXTCLOUD_USERNAME = "emmberkat";
+            NEXTCLOUD_PASSWORD = "\${NEXTCLOUD_PASSWORD}";
+          };
+        };
+
+        # The public URL: the Pocket ID token's resource must match it.
+        # Sign in once with `hermes mcp login muster`.
+        muster = {
+          url = "https://muster.emmberkat.com/mcp";
+          auth = "oauth";
+          timeout = 120;
+          connect_timeout = 30;
         };
       };
 
-      # The public URL: the Pocket ID token's resource must match it.
-      # Sign in once with `hermes mcp login muster`.
-      muster = {
-        url = "https://muster.emmberkat.com/mcp";
-        auth = "oauth";
-        timeout = 120;
-        connect_timeout = 30;
-      };
-    };
+      settings = {
+        model = {
+          provider = "custom";
+          base_url = "http://10.1.0.2:8041/v1";
+          api_key = "llama-cpp-local";
+          default = "Muse-Glimmer-1.5";
+          # Hermes can't detect vision for a local GGUF; kuzco loads the mmproj.
+          supports_vision = true;
+        };
 
-    settings = {
-      model = {
-        provider = "custom";
-        base_url = "http://10.1.0.2:8041/v1";
-        api_key = "llama-cpp-local";
-        default = "Muse-Glimmer-1.5";
-        # Hermes can't detect vision for a local GGUF; kuzco loads the mmproj.
-        supports_vision = true;
+        skills = {
+          external_dirs = [ "${pkgs.field-guide-skill}" ];
+          auto_load = [ "field-guide" ];
+        };
+
+        # Device flow (no browser on catalyst). The scope must be explicit, or the
+        # token carries no Muster permissions.
+        mcp_servers.muster.oauth = {
+          client_id = "f4b5eabb-ca92-4187-a0aa-d713073f6e43";
+          flow = "device";
+          scope = "muster:read muster:write offline_access";
+        };
+
+        plugins.enabled = [
+          "advanced-delegation"
+          "comfyui"
+          "git-review"
+        ];
+
+        delegation = {
+          backend = "model_map";
+          backends.model_map.options = [
+            {
+              name = "fast";
+              description = "Claude Sonnet; well-specified subtasks: research, lookups, summaries, routine edits.";
+              provider = "anthropic";
+              model = "claude-sonnet-5-5";
+            }
+            {
+              name = "deep";
+              description = "Claude Opus, high effort; hard debugging, design and review.";
+              provider = "anthropic";
+              model = "claude-opus-5-5";
+              reasoning_effort = "high";
+            }
+            {
+              name = "local";
+              description = "Local model on kuzco; private and free, but slower and weaker.";
+              base_url = "http://10.1.0.2:8041/v1";
+              api_key = "llama-cpp-local";
+              model = "Muse-Glimmer-1.5";
+            }
+          ];
+        };
+        image_gen.provider = "comfyui";
+
+        # Persistent browser profile, so logins survive sessions.
+        browser.user_data_dir = "/var/lib/hermes/.hermes/hermes-browser-profile";
       };
 
-      skills = {
-        external_dirs = [ "${pkgs.field-guide-skill}" ];
-        auto_load = [ "field-guide" ];
-      };
+      extraPackages = [ pkgs.bitwarden-cli ];
 
-      # Device flow (no browser on catalyst). The scope must be explicit, or the
-      # token carries no Muster permissions.
-      mcp_servers.muster.oauth = {
-        client_id = "f4b5eabb-ca92-4187-a0aa-d713073f6e43";
-        flow = "device";
-        scope = "muster:read muster:write offline_access";
-      };
-
-      plugins.enabled = [
-        "advanced-delegation"
-        "comfyui"
-        "git-review"
+      extraPlugins = [
+        (pkgs.fetchFromGitHub {
+          owner = "mister-ideas";
+          repo = "git-review";
+          rev = "a1944377c3f8d5699668b67379be9bf63ca0cee7";
+          hash = "sha256-gO0wovB/OIxMLWLF2KovISyTL+8eA+oKGlsjMfs2rEI=";
+        })
+        (pkgs.runCommandLocal "comfyui" { } "cp -r ${./plugins/comfyui} $out")
+        advancedDelegationPlugin
       ];
 
-      delegation = {
-        backend = "model_map";
-        backends.model_map.options = [
-          {
-            name = "fast";
-            description = "Claude Sonnet; well-specified subtasks: research, lookups, summaries, routine edits.";
-            provider = "anthropic";
-            model = "claude-sonnet-5-5";
-          }
-          {
-            name = "deep";
-            description = "Claude Opus, high effort; hard debugging, design and review.";
-            provider = "anthropic";
-            model = "claude-opus-5-5";
-            reasoning_effort = "high";
-          }
-          {
-            name = "local";
-            description = "Local model on kuzco; private and free, but slower and weaker.";
-            base_url = "http://10.1.0.2:8041/v1";
-            api_key = "llama-cpp-local";
-            model = "Muse-Glimmer-1.5";
-          }
-        ];
+      environment = {
+        TELEGRAM_ALLOWED_USERS = "1629004256";
+        DISCORD_ALLOWED_USERS = "288503618250735616";
+        API_SERVER_ENABLED = "true";
+        API_SERVER_HOST = "127.0.0.1";
+        API_SERVER_PORT = "8642";
       };
-      image_gen.provider = "comfyui";
 
-      # Persistent browser profile, so logins survive sessions.
-      browser.user_data_dir = "/var/lib/hermes/.hermes/hermes-browser-profile";
+      environmentFiles = [
+        config.age.secrets."hermes/mcp".path
+        config.age.secrets."hermes/messaging-env".path
+        config.age.secrets."hermes/claude-oauth-token".path
+        config.age.secrets."hermes/api-server-key".path
+        config.age.secrets."hermes/nextcloud-env".path
+        config.age.secrets."hermes/forgejo-env".path
+      ];
     };
-
-    extraPackages = [ pkgs.bitwarden-cli ];
-
-    extraPlugins = [
-      (pkgs.fetchFromGitHub {
-        owner = "mister-ideas";
-        repo = "git-review";
-        rev = "a1944377c3f8d5699668b67379be9bf63ca0cee7";
-        hash = "sha256-gO0wovB/OIxMLWLF2KovISyTL+8eA+oKGlsjMfs2rEI=";
-      })
-      (pkgs.runCommandLocal "comfyui" { } "cp -r ${./plugins/comfyui} $out")
-      advancedDelegationPlugin
-    ];
-
-    environment = {
-      TELEGRAM_ALLOWED_USERS = "1629004256";
-      DISCORD_ALLOWED_USERS = "288503618250735616";
-      API_SERVER_ENABLED = "true";
-      API_SERVER_HOST = "127.0.0.1";
-      API_SERVER_PORT = "8642";
-    };
-
-    environmentFiles = [
-      config.age.secrets."hermes/mcp".path
-      config.age.secrets."hermes/messaging-env".path
-      config.age.secrets."hermes/claude-oauth-token".path
-      config.age.secrets."hermes/api-server-key".path
-      config.age.secrets."hermes/nextcloud-env".path
-      config.age.secrets."hermes/forgejo-env".path
-    ];
-  };
   };
 }

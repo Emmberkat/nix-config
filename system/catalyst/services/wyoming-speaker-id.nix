@@ -17,12 +17,14 @@ let
     url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx";
     hash = "sha256-U8qyC6jy6y9uLYnswY6I7zIiFpthtEGcvBNmZ0SkV0s=";
   };
-  app = pkgs.python3.withPackages (ps: with ps; [
-    wyoming
-    sherpa-onnx
-    numpy
-    aiohttp
-  ]);
+  app = pkgs.python3.withPackages (
+    ps: with ps; [
+      wyoming
+      sherpa-onnx
+      numpy
+      aiohttp
+    ]
+  );
 in
 {
   age.secrets."wyoming-speaker-id/api-token".file = ../secrets/wyoming-speaker-id/api-token.age;
@@ -31,8 +33,14 @@ in
   systemd.services.wyoming-speaker-id = {
     description = "Wyoming speaker-recognition proxy (Assist Speaker ID)";
     wantedBy = [ "multi-user.target" ];
-    after = [ "network-online.target" "wyoming-faster-whisper-hass.service" ];
-    wants = [ "network-online.target" "wyoming-faster-whisper-hass.service" ];
+    after = [
+      "network-online.target"
+      "wyoming-faster-whisper-hass.service"
+    ];
+    wants = [
+      "network-online.target"
+      "wyoming-faster-whisper-hass.service"
+    ];
     serviceConfig = {
       Type = "simple";
       DynamicUser = true;

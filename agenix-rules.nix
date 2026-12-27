@@ -4,22 +4,6 @@ let
   keys = builtins.mapAttrs (name: _value: builtins.readFile (keysDir + "/${name}")) keyFiles;
 in
 {
-  "system/crystal/user/emmberkat/secrets/syncthing/key.age" = {
-    publicKeys = [
-      keys.admin
-      keys.emmberkat
-      keys.crystal
-    ];
-    armor = true;
-  };
-  "system/crystal/user/emmberkat/secrets/syncthing/cert.age" = {
-    publicKeys = [
-      keys.admin
-      keys.emmberkat
-      keys.crystal
-    ];
-    armor = true;
-  };
   "system/catalyst/secrets/ddclient/password.age" = {
     publicKeys = [
       keys.admin

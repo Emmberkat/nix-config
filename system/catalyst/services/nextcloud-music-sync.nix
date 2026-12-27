@@ -17,8 +17,14 @@ in
   systemd.services.nextcloud-music-sync = {
     description = "Pull emmberkat's Nextcloud Music folder into the Jellyfin library";
     wantedBy = [ "multi-user.target" ];
-    after = [ "network-online.target" "mnt-media.mount" ];
-    wants = [ "network-online.target" "mnt-media.mount" ];
+    after = [
+      "network-online.target"
+      "mnt-media.mount"
+    ];
+    wants = [
+      "network-online.target"
+      "mnt-media.mount"
+    ];
     serviceConfig = {
       Type = "oneshot";
       User = "emmberkat";

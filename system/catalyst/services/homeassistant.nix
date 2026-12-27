@@ -335,7 +335,10 @@ in
         provider = "llamacpp";
         base_url = "http://10.1.0.2:8041";
         model = "Muse-Glimmer-1.5";
-        roles = [ "chat" "descriptions" ];
+        roles = [
+          "chat"
+          "descriptions"
+        ];
       };
       settings.mqtt = {
         enabled = true;
