@@ -46,7 +46,7 @@ in
       clientID = pocketIdClientId;
       # Placeholder: oauth2-proxy requires a secret; Pocket ID ignores it for public clients.
       clientSecretFile = "${pkgs.writeText "pocketid-public-client-secret" "public-client-pkce"}";
-      cookie.secretFile = config.age.secrets."comfyui/oauth2-proxy-cookie-secret".path;
+      cookie.secretFile = config.sops.secrets.oauth2-proxy-cookie-secret.path;
       redirectURL = "https://${comfyHost}/oauth2/callback";
       email.addresses = "emmabenkart@gmail.com";
       reverseProxy = true;
@@ -67,8 +67,11 @@ in
   };
 
   # 32 random bytes, base64url.
-  age.secrets."comfyui/oauth2-proxy-cookie-secret".file =
-    ../secrets/comfyui/oauth2-proxy-cookie-secret.age;
+  sops.secrets.oauth2-proxy-cookie-secret = {
+    sopsFile = ../secrets/oauth2-proxy.yaml;
+    key = "cookie_secret";
+    restartUnits = [ "oauth2-proxy.service" ];
+  };
 
   # /mnt/comfyui is nofail; don't write to the root drive under it.
   systemd.services = {
