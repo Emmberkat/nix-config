@@ -60,7 +60,6 @@ in
       };
     };
 
-    # Shares comfyui.nix's oauth2-proxy and its *.emmberkat.com cookie.
     oauth2-proxy.nginx.virtualHosts.${grafHost} = { };
   };
 
