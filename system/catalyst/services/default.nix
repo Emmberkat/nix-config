@@ -16,6 +16,7 @@
     ./mysql.nix
     ./nextcloud.nix
     ./nextcloud-music-sync.nix
+    ./oauth2-proxy.nix
     ./pocketid.nix
     ./prometheus.nix
     ./protonmail-bridge.nix

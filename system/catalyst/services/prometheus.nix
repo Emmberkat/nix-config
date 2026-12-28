@@ -55,9 +55,7 @@ in
       ];
     };
 
-    # Shares comfyui.nix's oauth2-proxy; the callback stays on the comfy vhost.
     oauth2-proxy = {
-      cookie.domain = ".emmberkat.com";
       nginx.virtualHosts.${promHost} = { };
       extraConfig.metrics-address = "127.0.0.1:4181";
     };
@@ -70,14 +68,5 @@ in
       proxyPass = "http://127.0.0.1:9090";
       proxyWebsockets = true;
     };
-  };
-
-  systemd.services.oauth2-proxy = {
-    # OIDC discovery goes through nginx to Pocket ID and fails until both are up.
-    after = [
-      "nginx.service"
-      "pocket-id.service"
-    ];
-    serviceConfig.RestartSec = "5s";
   };
 }
