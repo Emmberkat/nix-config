@@ -14,15 +14,24 @@
     # Open-source RDP client (xfreerdp) for Citrix VDI / RDP; runs under XWayland.
     freerdp
     makemkv
+    # Icons for waybar's tray, which resolves them from the user profile.
+    networkmanagerapplet
   ];
 
-  # Shows polkit password prompts (e.g. fprintd-enroll); sway has no agent.
-  services.polkit-gnome.enable = true;
+  services = {
+    # Shows polkit password prompts (e.g. fprintd-enroll); sway has no agent.
+    polkit-gnome.enable = true;
 
-  services.nextcloud-client = {
-    enable = true;
-    startInBackground = true;
+    nextcloud-client = {
+      enable = true;
+      startInBackground = true;
+    };
+
+    network-manager-applet.enable = true;
   };
+
+  # waybar's tray only speaks StatusNotifierItem, so nm-applet needs --indicator.
+  xsession.preferStatusNotifierItems = true;
 
   gtk = {
     enable = true;
