@@ -36,6 +36,7 @@ in
     nginx.virtualHosts.${ssoHost} = {
       enableACME = true;
       forceSSL = true;
+      locations."/".return = "302 https://auth.emmberkat.com/";
     };
   };
 
