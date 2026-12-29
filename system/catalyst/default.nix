@@ -80,6 +80,7 @@ in
     ncdu
     git
     gh
+    musl.dev
   ];
 
   services = {
