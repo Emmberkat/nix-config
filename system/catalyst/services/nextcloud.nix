@@ -38,8 +38,6 @@
         default_phone_region = "US";
         log_type = "systemd";
         serverid = 0;
-        # Mail reaches Proton Mail Bridge on 127.0.0.1, which Nextcloud blocks by default.
-        allow_local_remote_servers = true;
         # user_oidc's defaults, pinned: an OIDC uid that matches a user signs in as them.
         user_oidc = {
           auto_provision = true;
