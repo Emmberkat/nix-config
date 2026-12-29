@@ -16,5 +16,7 @@
   };
   users.users.emmberkat.extraGroups = [ "networkmanager" ];
 
+  environment.systemPackages = [ pkgs.musl.dev ];
+
   home-manager.users.emmberkat.imports = [ ./home.nix ];
 }
