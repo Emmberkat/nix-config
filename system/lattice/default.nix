@@ -1,8 +1,4 @@
-{
-  pkgs,
-  ...
-}:
-{
+_: {
   imports = [
     ../common
     ../desktop
@@ -47,10 +43,6 @@
   };
 
   networking.hostName = "lattice";
-  networking.networkmanager = {
-    enable = true;
-    plugins = [ pkgs.networkmanager-openconnect ];
-  };
 
   time.timeZone = "US/Pacific";
 
@@ -60,8 +52,6 @@
   };
 
   virtualisation.podman.enable = true;
-
-  users.users.emmberkat.extraGroups = [ "networkmanager" ];
 
   system.stateVersion = "26.11";
 
