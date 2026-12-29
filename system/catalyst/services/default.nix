@@ -19,7 +19,6 @@
     ./oauth2-proxy.nix
     ./pocketid.nix
     ./prometheus.nix
-    ./protonmail-bridge.nix
     ./qbittorrent.nix
     ./searx.nix
     ./unifi.nix
