@@ -1,7 +1,11 @@
 { config, ... }:
 {
-  # Registered in Forgejo's org settings; the token file must have no trailing newline.
-  age.secrets."forgejo-runner/token".file = ../secrets/forgejo-runner/token.age;
+  # The runner is created in Forgejo's site administration, so it serves every repo.
+  sops.secrets.forgejo-runner-token = {
+    sopsFile = ../secrets/forgejo-runner.yaml;
+    key = "token";
+    restartUnits = [ "forgejo-runner-catalyst.service" ];
+  };
 
   services = {
     forgejo = {
@@ -38,10 +42,10 @@
         container.force_pull = true;
         server.connections.default = {
           url = config.services.forgejo.settings.server.ROOT_URL;
-          uuid = "7775e46d-f10d-4fc2-a400-b5b1c60820a6";
+          uuid = "c3f7b368-157f-4b8a-9e41-61305cf85eb4";
         };
       };
-      secrets.server.connections.default.token_url = config.age.secrets."forgejo-runner/token".path;
+      secrets.server.connections.default.token_url = config.sops.secrets.forgejo-runner-token.path;
     };
 
     nginx.virtualHosts."git.emmberkat.com" = {
