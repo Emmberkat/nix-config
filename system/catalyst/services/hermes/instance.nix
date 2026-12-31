@@ -54,6 +54,12 @@ in
   home-manager.users.${user} = {
     imports = [ ../../../../modules/zsh.nix ];
 
+    # Workers find git, curl and jq on the system PATH; only hermes needs adding.
+    services.flow = {
+      enable = true;
+      path = [ agentPkg ];
+    };
+
     services.hermes-agent = {
       enable = true;
       gateway.enable = true;

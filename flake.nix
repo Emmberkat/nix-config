@@ -74,6 +74,10 @@
       url = "github:Emmberkat/field-guide";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    flow = {
+      url = "git+https://git.emmberkat.com/emmberkat/flow";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs =
     {
@@ -91,6 +95,7 @@
       nextcloud-mcp-server,
       gmkit,
       field-guide,
+      flow,
       ...
     }:
     let
@@ -190,6 +195,7 @@
         catalyst = mkHost [
           sops-nix.nixosModules.sops
           ./system/catalyst
+          { home-manager.sharedModules = [ flow.homeManagerModules.default ]; }
         ];
 
         emmberdeck = mkHost [
