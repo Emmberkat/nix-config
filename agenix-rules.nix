@@ -102,13 +102,6 @@ in
     ];
     armor = true;
   };
-  "system/catalyst/secrets/forgejo-runner/token.age" = {
-    publicKeys = [
-      keys.admin
-      keys.catalyst
-    ];
-    armor = true;
-  };
   "system/catalyst/secrets/nextcloud-music-sync/password.age" = {
     publicKeys = [
       keys.admin
