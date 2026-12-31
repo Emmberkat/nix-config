@@ -139,7 +139,8 @@ in
 
         skills = {
           external_dirs = [ "${pkgs.field-guide-skill}" ];
-          auto_load = [ "field-guide" ];
+          # Empty, not unset: the config merge keeps a removed key on disk.
+          auto_load = [ ];
         };
 
         # Device flow (no browser on catalyst). The scope must be explicit, or the

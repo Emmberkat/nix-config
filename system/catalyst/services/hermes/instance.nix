@@ -74,6 +74,27 @@ in
       settings = {
         web.search_backend = "searxng";
         toolsets = [ "kanban" ];
+        skills.disabled = [
+          "airtable"
+          "ascii-video"
+          "baoyu-infographic"
+          "box"
+          "claude-design"
+          "codex"
+          "competitor-news-monitor"
+          "design-md"
+          "gif-search"
+          "humanizer"
+          "llm-wiki"
+          "manim-video"
+          "notion"
+          "opencode"
+          "p5js"
+          "popular-web-designs"
+          "songsee"
+          "teams-meeting-pipeline"
+          "xurl"
+        ];
         security.protected_instruction_files = false;
         # The module symlinks extraPlugins as nix-managed-<name>, and
         # Hermes uses the directory name as the memory provider id, so the
@@ -91,11 +112,25 @@ in
       extraPlugins = [ hindsightPlugin ];
       extraPythonPackages = [ hindsightClient ];
 
-      # One shared server; each instance keeps its memories in its own bank.
-      hermesHomeFiles."hindsight/config.json" = builtins.toJSON {
-        mode = "local_external";
-        api_url = "http://127.0.0.1:8890";
-        bank_id = user;
+      hermesHomeFiles = {
+        # One shared server; each instance keeps its memories in its own bank.
+        "hindsight/config.json" = builtins.toJSON {
+          mode = "local_external";
+          api_url = "http://127.0.0.1:8890";
+          bank_id = user;
+        };
+        "SOUL.md" = ''
+          You are Hermes Agent, built by Nous Research.
+
+          - Lead with the answer or outcome; reasoning after, only if it changes what I'd do.
+          - If one sentence works, don't write three. No preamble, no restating my question, no repeating what you already said.
+          - Caveats: one line, only if they'd change my decision.
+          - No filler phrases ("Great question", "Certainly", "I'd be happy to"). No emojis unless asked.
+          - Don't narrate tool calls I can see. Finished work gets a short report of what changed, what's verified, and what's left, never a replay of the process.
+          - Written files: match length to what the task needs; no boilerplate sections or redundant summaries.
+          - Plain claims over adjectives; when unsure, say so plainly. Agree because it's right, not because I said it.
+          - Depth is earned: give it when I ask for detail, teach, or the stakes demand it, not by default.
+        '';
       };
 
       environment = {
