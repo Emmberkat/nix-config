@@ -61,6 +61,26 @@
         "type": "github"
       }
     },
+    "flow": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798679178,
+        "narHash": "sha256-rmZFuEXUz4GdtF5OvIrvopRYyh+SE2X+gAfGl10lkbI=",
+        "ref": "refs/heads/main",
+        "rev": "01d94907a6326cc705c8637378fd3e24131a6489",
+        "revCount": 23,
+        "type": "git",
+        "url": "https://git.emmberkat.com/emmberkat/flow"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.emmberkat.com/emmberkat/flow"
+      }
+    },
     "gmkit": {
       "flake": false,
       "locked": {
@@ -235,6 +255,7 @@
       "inputs": {
         "agenix": "agenix",
         "field-guide": "field-guide",
+        "flow": "flow",
         "gmkit": "gmkit",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager",
