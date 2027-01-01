@@ -38,7 +38,11 @@
     forgejo-runner.instances.catalyst = {
       enable = true;
       settings = {
-        runner.labels = [ "python:docker://docker.io/library/python:3.13-bookworm" ];
+        runner.labels = [
+          "python:docker://docker.io/library/python:3.13-bookworm"
+          # Has Node, so workflows can use actions such as actions/checkout.
+          "node:docker://docker.io/library/node:24-bookworm"
+        ];
         container.force_pull = true;
         server.connections.default = {
           url = config.services.forgejo.settings.server.ROOT_URL;
