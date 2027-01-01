@@ -42,6 +42,7 @@
           "python:docker://docker.io/library/python:3.13-bookworm"
           # Has Node, so workflows can use actions such as actions/checkout.
           "node:docker://docker.io/library/node:24-bookworm"
+          "nix:docker://docker.io/nixos/nix:2.36.1"
         ];
         container.force_pull = true;
         server.connections.default = {
