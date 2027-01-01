@@ -69,6 +69,30 @@
     ];
   };
 
+  # Job containers get their own uids: with the host's, a host build's cleanup SIGKILLs CI
+  # builders sharing its nixbld uid. The runner's own --userns option only accepts "host".
+  systemd.services.podman.environment.PODMAN_USERNS = "auto";
+  # Podman takes auto ranges from this user's subordinate ids.
+  users = {
+    users.containers = {
+      isSystemUser = true;
+      group = "containers";
+      subUidRanges = [
+        {
+          startUid = 2147483647;
+          count = 2147483648;
+        }
+      ];
+      subGidRanges = [
+        {
+          startGid = 2147483647;
+          count = 2147483648;
+        }
+      ];
+    };
+    groups.containers = { };
+  };
+
   # Rootful until the runner module supports rootless Podman (its TODO).
   virtualisation = {
     podman = {
